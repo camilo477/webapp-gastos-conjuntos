@@ -6,6 +6,13 @@ demuestran instalación, teclado virtual, permisos reales o supervivencia a pres
 de memoria. Registrar modelo, SO, navegador/versión, fecha, SHA, origen y resultado
 por caso. Usar solo datos e imágenes sintéticos, sin gastos ni recibos personales.
 
+Al 7 de diciembre de 2026 los 16 casos físicos siguen pendientes en ambos
+sistemas. Para MOB-03, repetir también dos capturas del mismo gasto, cambiando
+de lente antes de la primera y aceptando la segunda. Verificar el indicador
+físico de cámara al salir, un único gasto y una sola foto seleccionada.
+Para MOB-16, registrar por separado la respuesta del proveedor y el resultado
+al guardar con cámara, galería o icono.
+
 ## Laboratorio Android sin producción
 
 Se necesita PC con Node 24/Java, Android SDK Platform Tools (adb), cable y permiso

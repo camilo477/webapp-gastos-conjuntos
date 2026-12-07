@@ -42,6 +42,13 @@ build: no ejecutarlas simultáneamente en el mismo checkout. Las decisiones de
 duplicados dependen también de payload.revisions; esperar su confirmación.
 Cada intento de cámara solo puede detener sus propios tracks; conservar esa
 regresión y la de miniatura demorada sin salto de controles.
+Los viajes creados por las pruebas financieras conectadas deben incluir el día
+actual de Bogotá. Conservar el reloj real de Auth, reintentos y leases y esperar
+el acuse del servidor en los pasos online. La revisión de posibles duplicados
+muestra hasta 25 pares en Actividad y conserva el historial y el total completos.
+La Fase 8A quedó cerrada técnicamente el 2026-12-07 en emuladores. Código verificado
+en `9bf3c4b`, Actions `47846922834`. Consultar el informe y el checklist para
+las pruebas móviles físicas y las decisiones de piloto pendientes.
 Mantener producción deshabilitada; cierre y reasignación requieren garantías
 demostradas y decisiones ratificadas. No iniciar Fase 8B ni desplegar.
 Mantener Firestore en memoria: la cola propia es la única cola financiera.

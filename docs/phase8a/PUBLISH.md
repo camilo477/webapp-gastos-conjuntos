@@ -1,5 +1,13 @@
 # Publicación de Fase 8A
 
+La corrección de código del 7 de diciembre se publicó en `main` con SHA
+`9bf3c4b9eb824cb27f46e8f1b124c580a619f1cc`, comprobado en el remoto.
+Pasaron los 13 trabajos de la [ejecución de la implementación](https://github.com/camilo477/webapp-gastos-conjuntos/actions/runs/47846922834).
+El [informe de fase](REPORT.md) recoge también las regresiones locales, las
+omisiones por motor y los requisitos pendientes para un piloto.
+
+## Historial de noviembre
+
 Los primeros intentos encontraron .git de solo lectura; ese bloqueo histórico
 no representa el estado posterior. Se publicaron y verificaron:
 

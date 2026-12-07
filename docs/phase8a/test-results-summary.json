@@ -1,5 +1,5 @@
 {
-  "scope": "Phase 8A full audit; final verification in progress",
+  "scope": "Phase 8A. Original audit and November results are historical. See decemberVerification for the resumed run.",
   "baseSha": "a9ac5e22171681ad7319246b555695fcfe2c02aa",
   "environment": {
     "firebase": "emulators only",
@@ -15,7 +15,7 @@
   },
   "suites": {
     "vitest": {
-      "passed": 262,
+      "passed": 263,
       "failed": 0,
       "files": 30
     },
@@ -61,7 +61,16 @@
       "failed": 0,
       "scope": "Firefox/WebKit simulated camera, delayed IDB image, mobile and merge; overlaps full image cases except new delayed-image regression"
     },
-    "accessCompiledBuild": "running: 38 cases Firefox/WebKit; same assertions, compiled emulator PWA"
+    "accessCompiledBuild": {
+      "passed": 38,
+      "failed": 0,
+      "durationMinutes": 7.3
+    },
+    "duplicateUiTargets": {
+      "passed": 2,
+      "failed": 0,
+      "scope": "500 similar expenses, unchanged total, 25 candidate reviews; overlaps access suite"
+    }
   },
   "audit": {
     "productionVulnerabilities": 0,
@@ -82,7 +91,7 @@
     "webkitFocusFailuresPerRun": 1,
     "laterSuites": "skipped"
   },
-  "remoteCorrection": "380d1db run 45287998523: offline passed in all 3 engines; remaining DEV access and intermittent media/layout failures documented; compiled-build integration and media fixes awaiting CI",
+  "remoteCorrection": "97e9643 run 45296945296: compiled Chrome access passed, Firefox access stalled; explicit emulator long polling and online test receipts awaiting remote validation",
   "localInfrastructureAttempts": [
     "Chromium launch blocked by AppArmor/sandbox",
     "Initial rules invocation omitted emulator environment guards",
@@ -128,7 +137,47 @@
         58
       ]
     },
-    "scope": "Synthetic local host, no throttling, not physical device SLA"
+    "scope": "Synthetic local host, no throttling, not physical device SLA",
+    "duplicatePairsBefore": [
+      {
+        "expenses": 100,
+        "pairs": 4950,
+        "ms": 3,
+        "heapDelta": 1492248
+      },
+      {
+        "expenses": 500,
+        "pairs": 124750,
+        "ms": 56,
+        "heapDelta": 12736432
+      },
+      {
+        "expenses": 1000,
+        "pairs": 499500,
+        "ms": 206,
+        "heapDelta": 56142208
+      }
+    ],
+    "duplicatePairsBounded": [
+      {
+        "expenses": 1000,
+        "pairs": 25,
+        "ms": 1,
+        "heapDelta": 336480
+      },
+      {
+        "expenses": 2500,
+        "pairs": 25,
+        "ms": 1,
+        "heapDelta": 289936
+      },
+      {
+        "expenses": 10000,
+        "pairs": 25,
+        "ms": 2,
+        "heapDelta": 1056744
+      }
+    ]
   },
   "openverse": {
     "simpleSearchHttp": 200,
@@ -142,5 +191,109 @@
       "bytes": 19964
     },
     "publicSearchApproval": false
+  },
+  "decemberVerification": {
+    "date": "2026-12-07",
+    "baselineCommit": "97e96439e6bcb583f8e7baa4316549499be71afa",
+    "implementationCommit": "9bf3c4b9eb824cb27f46e8f1b124c580a619f1cc",
+    "environment": {
+      "node": "24.22.3",
+      "java": "25",
+      "firefox": "159.0",
+      "webkit": "27.2",
+      "project": "demo-gastos-compartidos"
+    },
+    "local": {
+      "lint": "passed",
+      "typecheck": "passed",
+      "build": "passed",
+      "vitest": {
+        "passed": 263,
+        "failed": 0
+      },
+      "firestoreRules": {
+        "passed": 204,
+        "failed": 0
+      },
+      "shell": {
+        "passed": 40,
+        "failed": 0
+      },
+      "accessAndFinance": {
+        "passed": 38,
+        "failed": 0
+      },
+      "targeted": {
+        "cacheAndReconnection": 6,
+        "webkitCameraAndLatePermission": 10,
+        "extra500ExpenseHistories": 2,
+        "note": "Two additional history runs plus the two inside accessAndFinance. Targeted cases overlap full suites."
+      },
+      "offline": {
+        "passed": 43,
+        "skipped": 1,
+        "failed": 0,
+        "reason": "Persistent Firefox profile test runs only in Firefox."
+      },
+      "imagesAndAttachments": {
+        "passed": 62,
+        "skipped": 0,
+        "failed": 0
+      }
+    },
+    "audit": {
+      "production": {
+        "total": 0
+      },
+      "full": {
+        "moderate": 17,
+        "high": 1,
+        "critical": 0
+      },
+      "remainingHigh": "Development tar@7.5.24 via firebase-tools and node-gyp",
+      "secretScan": "No credential found. Two explicitly synthetic URL validation fixtures."
+    },
+    "openverse": {
+      "filteredSearchHttp": 504,
+      "term": "montana",
+      "stablePublicSearchVerified": false
+    },
+    "physicalMobileCasesExecuted": 0,
+    "gemini": "Skipped. Read-only CLI invocation rejected by untrusted-workspace policy.",
+    "implementationCI": {
+      "id": 47846922834,
+      "url": "https://github.com/camilo477/webapp-gastos-conjuntos/actions/runs/47846922834",
+      "conclusion": "success",
+      "jobsPassed": 13,
+      "jobsFailed": 0,
+      "browserPassed": {
+        "chromium": {
+          "shell": 20,
+          "access": 19,
+          "offline": 21,
+          "images": 31
+        },
+        "firefox": {
+          "shell": 20,
+          "access": 19,
+          "offline": 22,
+          "images": 31
+        },
+        "webkit": {
+          "shell": 20,
+          "access": 19,
+          "offline": 21,
+          "images": 31
+        }
+      },
+      "browserTotals": {
+        "passed": 274,
+        "skipped": 2,
+        "failed": 0,
+        "flaky": 0
+      },
+      "browserSkips": "Persistent-profile process test is Firefox-only. Chromium and WebKit each skip that case."
+    },
+    "technicalClosure": "Accepted in emulators. Physical QA, pilot decisions and explicit authorization remain outstanding."
   }
 }

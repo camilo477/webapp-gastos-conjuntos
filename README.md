@@ -2,7 +2,7 @@
 
 PWA privada para gastos de viajes entre 2 y 10 personas.
 
-**Estado: Fases 0–7 publicadas; Fase 8A de estabilización en curso, exclusivamente en Firebase Emulator Suite.**
+**Estado: Fases 0–7 publicadas. Fase 8A cerrada técnicamente en Firebase Emulator Suite el 7 de diciembre de 2026.**
 Registro, verificación/recuperación, sesión anónima, viajes e invitaciones usan datos
 locales reales en modo emuladores. Gastos, abonos, revisiones, balances, presupuestos
 y estadísticas se derivan del registro financiero v2. Sin configuración permanece la demostración.
@@ -268,14 +268,16 @@ de producción ni despliegue público. Las miniaturas son privadas en emuladores
 permanecen deshabilitados** hasta verificar sus garantías. Revocar conserva
 personas e historial, bloquea el servidor y evita reingreso del mismo UID;
 no puede borrar copias previamente descargadas ni identificar humanos únicos.
-Fase 8A está autorizada y en curso; las fases posteriores requieren nueva autorización.
+El cierre técnico de 8A está documentado. La QA física y la autorización de 8B siguen pendientes.
 
 - [Plan de Fase 5](docs/phase5/PLAN.md), [informe](docs/phase5/REPORT.md) y
   [resumen de pruebas](docs/phase5/test-results-summary.json).
 
 Carga reproducible del motor: `node scripts/measure-financial.mjs` (Node 24);
 resultados regenerables en `.cache/phase6/performance.json`. El registro se descarga
-completo; actividad muestra 50 entradas por bloque. No se prometen latencias ni
+completo; actividad muestra 50 entradas por bloque y hasta 25 pares de posibles
+duplicados por revisión. Ambos gastos cuentan hasta que se resuelve cada par.
+No se prometen latencias ni
 cuotas de producción a partir de estas pruebas locales.
 
 - [Plan de Fase 6](docs/phase6/PLAN.md), [informe](docs/phase6/REPORT.md) y

@@ -7,6 +7,12 @@ no constituye despliegue del frontend. Consultar la [checklist](RELEASE_CHECKLIS
 
 ## Puerta técnica previa
 
+El transporte por long polling probado en 8A corresponde a los emuladores.
+Antes de elegir transporte productivo se deberán medir confirmaciones tras
+recarga y reconexión en el origen definitivo. La dependencia de desarrollo
+`tar` conserva avisos con Firebase CLI y node-gyp. Revisar versiones y el
+resultado de ambas auditorías npm antes de emplear herramientas de despliegue.
+
 El código actual **rechaza Firebase productivo deliberadamente**. Cambiar .env no
 lo habilita: config.ts permite demo o demo-/loopback; client.ts conecta emuladores;
 joinTrip, persistOperations y sendAttachment construyen endpoints REST HTTP locales.
@@ -118,6 +124,13 @@ base gratuita, 1 GiB almacenado, 50.000 lecturas/día, 20.000 escrituras/día y 
 salientes/mes. Historia/índices/fotos comparten cuota. 1.000 fotos de 40 KiB son
 39,06 MiB solo de bytes; diez descargas completas serían 10.000 lecturas de imagen
 y ~390,63 MiB, más eventos y protocolo. [Cuotas Firestore](https://firebase.google.com/docs/firestore/quotas).
+
+Un historial de 10.000 eventos descargado por diez clientes nuevos supone al
+menos 100.000 lecturas de eventos, por encima de la cuota diaria gratuita,
+antes de reglas, membresías e imágenes. El benchmark no demuestra que ese uso
+quepa en Spark. Acotar el piloto y observar uso; una paginación futura necesita
+conservar explícitamente completitud/proyección, nunca fingir balances completos
+con una página parcial. Referencias históricas no se borran para ahorrar cuota.
 
 Hosting ofrece 10 GB almacenados y 10 GB/mes transferidos; versiones retenidas
 consumen almacenamiento y agotar transferencia en Spark puede suspender el sitio.
