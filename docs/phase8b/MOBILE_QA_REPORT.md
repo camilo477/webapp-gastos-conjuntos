@@ -1,8 +1,8 @@
 # Fase 8B-1 · Validación desde el navegador del PC
 
-El 7 de diciembre de 2026 se ensayó la PWA en Ubuntu por indicación del usuario. La aplicación ensayada corresponde a `409a7595b10bff65c8f1a349fb4e7828954a60e5`. El cambio de 8B-1 añade una prueba de instalación de escritorio y documentación. Las cuentas, viajes y gastos son sintéticos. Para imágenes se usaron archivos de prueba y, en el recorrido público de Openverse, una miniatura con atribución.
+El 7 de diciembre de 2026 se ensayó la PWA en Ubuntu por indicación del usuario. La primera pasada local usó la aplicación de `409a7595b10bff65c8f1a349fb4e7828954a60e5`. La prueba de instalación y sus resultados se publicaron en `82b8a55`. La CI de esa revisión detectó además un defecto de interfaz al unificar gastos con fotos. Las cuentas, viajes y gastos son sintéticos. Para imágenes se usaron archivos de prueba y, en el recorrido público de Openverse, una miniatura con atribución.
 
-## Entorno y resultados
+## Entorno y resultados de la primera pasada local
 
 | Entorno | Qué se ejecutó | Resultado |
 | --- | --- | --- |
@@ -37,6 +37,14 @@ La columna central identifica lo que se puede observar desde el PC. La última c
 | MOB-14 | Dos builds y cambio real de Service Worker con operación e imagen pendientes. Recuperación de borrador en una prueba separada | Actualización de una PWA móvil instalada con el formulario abierto |
 | MOB-15 | Eliminación controlada de la copia IndexedDB en un perfil sintético y nueva descarga del viaje | Borrado desde Ajustes del sistema y cambio de origen |
 | MOB-16 | Una consulta pública desde Chromium agotó el plazo de 10 s. La búsqueda «hotel» desde el formulario devolvió ocho resultados. Se verificaron dos recorridos de COP 20.000 por separado. Con icono hubo cero adjuntos. Con una miniatura pública se comprobó la atribución, un adjunto confirmado y su visualización tras recargar sin red. En ambos casos el servidor contenía una sola copia del ID financiero | Disponibilidad desde la red móvil y selección de una foto del dispositivo |
+
+## Corrección del control de unificación
+
+En la primera publicación, Firefox pulsó «Unificar estos gastos» justo cuando se cargó una miniatura y apareció «Reintentar imagen» más arriba. La traza muestra el cambio entre el inicio y el final del clic. El desplegable quedó cerrado y la casilla de confirmación inaccesible en ese intento. Una regresión local reprodujo un desplazamiento de **25 px** a 390 px de ancho al aparecer la acción de reintento. [Primera ejecución de Actions](https://github.com/camilo477/webapp-gastos-conjuntos/actions/runs/47871996048).
+
+El detalle de la foto ahora reserva el espacio que requieren el texto de estado y la acción de reintento. Esa acción solo está visible y habilitada cuando corresponde. La regresión mide la posición de «Editar gasto» antes de la lectura de IndexedDB, al aparecer el reintento y tras confirmarse la imagen. El flujo de unificación conserva la casilla de confirmación, el historial de ambas compras y la elección de la imagen.
+
+Con la corrección pasaron 12 ejecuciones dirigidas en Firefox y WebKit. Se repitieron dos veces por motor la carga demorada, el reintento y la unificación original con dos fotos. Al comprobar de nuevo las mediciones finales de posición pasaron otras cuatro ejecuciones, con una tolerancia inferior a 1 px. También pasaron ESLint, TypeScript, las 263 pruebas Vitest, el build y la instalación con recarga offline en Chromium gráfico. Estas repeticiones se solapan con los casos de la primera pasada.
 
 ## Repetir en el PC
 
