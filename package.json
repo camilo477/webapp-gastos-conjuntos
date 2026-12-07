@@ -20,6 +20,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run typecheck && vite build",
+    "build:pilot": "vite build --mode private-release && node scripts/check-pilot-build.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test:e2e": "node scripts/build-e2e.mjs && playwright test",
     "test:access": "firebase emulators:exec --only auth,firestore --project demo-gastos-compartidos \"node node_modules/playwright/cli.js test --config playwright.emulator.config.ts\"",

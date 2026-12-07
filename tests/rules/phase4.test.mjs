@@ -25,8 +25,12 @@ function create(db, data, omit = '') {
   if (omit !== 'event') batch.set(doc(db, `${base}/events/${data.budgetId}`), data.event);
   return batch.commit();
 }
+function approve(uid) {
+  return env.withSecurityRulesDisabled(admin => setDoc(doc(admin.firestore(), 'pilotOrganizers', uid), { enabled: true }));
+}
 async function createOwned() {
   const uid = `owner-${randomUUID()}`, db = context(uid, ownerClaims), data = initial(uid);
+  await approve(uid);
   await assertSucceeds(create(db, data)); return { uid, db, ...data };
 }
 async function invite(owned, token = inviteToken, patch = {}) {
@@ -58,16 +62,26 @@ after(async () => {
 });
 
 describe('Phase 4 ordinary-client security', () => {
+  it('requires administrator approval even for verified organizers', async () => {
+    const uid = `pilot-${randomUUID()}`, db = context(uid, ownerClaims);
+    const permission = doc(db, 'pilotOrganizers', uid);
+    await assertFails(setDoc(permission, { enabled: true }));
+    await assertFails(getDoc(permission));
+    await assertFails(create(db, initial(uid)));
+    await env.withSecurityRulesDisabled(admin => setDoc(doc(admin.firestore(), 'pilotOrganizers', uid), { enabled: false }));
+    await assertFails(create(db, initial(uid)));
+  });
   it('creates trip, owner, historical person and v2 budget atomically', async () => {
     const owned = await createOwned();
     for (const path of [`trips/${owned.id}`, `trips/${owned.id}/members/${owned.uid}`, `trips/${owned.id}/people/${owned.uid}`, `trips/${owned.id}/events/${owned.budgetId}`]) assert.equal((await getDoc(doc(owned.db, path))).exists(), true);
   });
   for (const omit of ['trip', 'member', 'person', 'event']) it(`rejects partial creation without ${omit}`, async () => {
     const uid = `owner-${randomUUID()}`, db = context(uid, ownerClaims), data = initial(uid);
+    await approve(uid);
     await assertFails(create(db, data, omit));
   });
   for (const claims of [{ firebase: { sign_in_provider: 'anonymous' } }, { email_verified: false, firebase: { sign_in_provider: 'password' } }]) it(`rejects nonpermanent/unverified owner ${JSON.stringify(claims)}`, async () => {
-    const uid = `guest-${randomUUID()}`; await assertFails(create(context(uid, claims), initial(uid)));
+    const uid = `guest-${randomUUID()}`; await approve(uid); await assertFails(create(context(uid, claims), initial(uid)));
   });
   it('denies private reads before blind join; grants only member data afterwards', async () => {
     const owned = await createOwned(); await invite(owned);
@@ -136,10 +150,10 @@ describe('Phase 4 ordinary-client security', () => {
   it('rejects obsolete financial envelopes, inexact money and invalid calendar roots', async () => {
     for (const patch of [{ schemaVersion: 1 }, { payload: { total: 1.5, lockedDays: [], status: 'active' } }, { payload: { total: 1000000000001, lockedDays: [], status: 'active' } }, { authoredAt: '2026-02-30T12:00:00.000Z' }]) {
       const uid = `owner-${randomUUID()}`, data = initial(uid); Object.assign(data.event, patch);
-      await assertFails(create(context(uid,ownerClaims),data));
+      await approve(uid); await assertFails(create(context(uid,ownerClaims),data));
     }
     for (const patch of [{ startDate: '2026-02-30' }, { endDate: '2028-11-21' }, { currency: 'JPY' }]) {
-      const uid = `owner-${randomUUID()}`; await assertFails(create(context(uid,ownerClaims),initial(uid,undefined,patch)));
+      const uid = `owner-${randomUUID()}`; await approve(uid); await assertFails(create(context(uid,ownerClaims),initial(uid,undefined,patch)));
     }
   });
   it('rejects user-profile escalation, passwords and reads of other profiles', async () => {

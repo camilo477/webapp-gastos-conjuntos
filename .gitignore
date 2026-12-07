@@ -19,6 +19,8 @@ node_modules/
 # Compilación, Vite, TypeScript y cobertura.
 dist/
 dist-e2e/
+dist-private/
+.private-release/
 build/
 coverage/
 .vite/

@@ -1,5 +1,7 @@
 # Preparación de despliegue · no ejecutar en Fase 8A
 
+**Documento histórico de 8A.** El procedimiento vigente utiliza Firebase Hosting en Spark. Consultar la [guía de lanzamiento privado](../phase8b/PRIVATE_RELEASE.md). La Raspberry queda fuera del piloto.
+
 Este es un procedimiento futuro, sujeto a autorización nueva. No se creó ningún
 proyecto Firebase real ni se conectó o desplegó la aplicación. No se habilita Blaze,
 Storage, Functions, App Hosting ni un servicio de pago. Publicar fuentes en GitHub

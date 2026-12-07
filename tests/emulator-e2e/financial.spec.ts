@@ -1,3 +1,4 @@
+import { approveVerifiedOrganizer } from './approveOrganizer';
 import { tripDates } from './tripDates';
 import { financialReadiness } from './diagnostics';
 import { test, expect } from '@playwright/test';
@@ -15,7 +16,7 @@ async function owner(page: Page,request: APIRequestContext) {
   const response = await request.get('http://127.0.0.1:9199/emulator/v1/projects/demo-gastos-compartidos/oobCodes');
   const codes = await response.json() as { oobCodes: { email: string;oobCode: string }[] };
   const code = codes.oobCodes.find(code => code.email === email)!;
-  expect((await request.post('http://127.0.0.1:9199/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-not-a-real-api-key',{ data: { oobCode: code.oobCode } })).ok()).toBe(true);
+  await approveVerifiedOrganizer(request, await request.post('http://127.0.0.1:9199/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-not-a-real-api-key',{ data: { oobCode: code.oobCode } }));
   await page.goto('/verificar'); await page.getByRole('button',{ name: 'Actualizar verificación' }).click(); await expect(page.getByText('Tu correo está verificado.',{ exact: true })).toBeVisible();
   return email;
 }

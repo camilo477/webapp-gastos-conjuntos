@@ -277,7 +277,9 @@ service cloud.firestore {
     match /trips/{id} {
       allow get: if member(id);
       allow list: if signed() && uid() in resource.data.activeUids;
-      allow create: if createTrip(id);
+      // Only the administrator can provision pilotOrganizers (default deny below).
+      allow create: if createTrip(id)
+        && get(/databases/$(database)/documents/pilotOrganizers/$(uid())).data.enabled == true;
       allow update: if editMetadata() || joinTrip(id) || revoke(id);
       match /members/{user} {
         allow get: if signed() && (uid() == user || member(id));

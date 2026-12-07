@@ -8,7 +8,7 @@ import type { FirebaseClient } from '../firebase/client';
 const mocks = vi.hoisted(() => ({ read: vi.fn(), listen: vi.fn(), fetch: vi.fn() }));
 vi.mock('firebase/firestore', async importOriginal => ({ ...await importOriginal<typeof import('firebase/firestore')>(), doc: vi.fn(() => ({})), collection: vi.fn(() => ({})), getDocFromServer: mocks.read, onSnapshot: mocks.listen }));
 const make = () => prepareOperation(trip(),{ uid: 'A',personId: 'A' },'expense',expense());
-const client = { auth: { currentUser: { uid: 'A',getIdToken: async () => 'synthetic-emulator-token' } },firestore: {},configuration: { host: '127.0.0.1',firestorePort: 8180,options: { projectId: 'demo-gastos-compartidos' } } } as unknown as FirebaseClient;
+const client = { auth: { currentUser: { uid: 'A',getIdToken: async () => 'synthetic-emulator-token' } },firestore: {},configuration: { commitUrl: 'http://127.0.0.1:8180/v1/projects/demo-gastos-compartidos/databases/(default)/documents:commit',options: { projectId: 'demo-gastos-compartidos' } } } as unknown as FirebaseClient;
 const stored = (event: ReturnType<typeof make>) => ({ ...event, receivedAt: new Timestamp(123,456) });
 beforeEach(() => { vi.resetAllMocks(); vi.stubGlobal('fetch',mocks.fetch); vi.stubGlobal('navigator',{ onLine: true }); });
 describe('financial repository confirmation and idempotency', () => {
@@ -28,7 +28,7 @@ describe('financial repository confirmation and idempotency', () => {
   it('creates only when absent and returns success only after server read-back', async () => {
     const event = make(); mocks.read.mockResolvedValueOnce({ exists: () => false }).mockResolvedValueOnce({ exists: () => true,id: event.operationId,data: () => stored(event) }); mocks.fetch.mockResolvedValue({ ok: true });
     await expect(persistOperation(client,uuid(1),event)).resolves.toMatchObject({ operationId: event.operationId });
-    const [,options] = mocks.fetch.mock.calls[0]!; const body = JSON.parse(options.body);
+    const [url,options] = mocks.fetch.mock.calls[0]!; expect(url).toBe(client.configuration.commitUrl); const body = JSON.parse(options.body);
     expect(body.writes[0].currentDocument).toEqual({ exists: false });
     expect(body.writes[0].updateTransforms).toEqual([{ fieldPath: 'receivedAt',setToServerValue: 'REQUEST_TIME' }]);
     expect(body.writes[0].update.fields.receivedAt).toBeUndefined();

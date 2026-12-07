@@ -3,24 +3,31 @@ import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence
 import { connectFirestoreEmulator, initializeFirestore, memoryLocalCache } from 'firebase/firestore';
 import type { FirebaseConfiguration } from './config';
 
-type EmulatorConfiguration = Extract<FirebaseConfiguration, { status: 'emulators' }>;
+type ConnectedConfiguration = Extract<FirebaseConfiguration, { status: 'emulators' | 'pilot' }>;
 
-function createClient(configuration: EmulatorConfiguration) {
-  const app = initializeApp(configuration.options, 'gastos-emulators');
+function createClient(configuration: ConnectedConfiguration) {
+  const app = initializeApp(configuration.options, configuration.status === 'pilot' ? 'gastos-pilot' : 'gastos-emulators');
   // Configure emulator endpoints before exposing services to any caller.
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
-  connectAuthEmulator(auth, `http://${configuration.host}:${configuration.authPort}`, { disableWarnings: true });
-  // Closed WebChannel responses avoid buffered streams in emulator/browser labs.
-  // Keep the SDK in memory: IndexedDB/outbox still owns financial durability.
-  const firestore = initializeFirestore(app, { localCache: memoryLocalCache(),experimentalForceLongPolling: true });
-  connectFirestoreEmulator(firestore, configuration.host, configuration.firestorePort);
+  const local = import.meta.env.MODE !== 'private-release' && configuration.status === 'emulators';
+  // Keep the financial outbox as the single durable queue in both environments.
+  const firestore = initializeFirestore(app, {
+    localCache: memoryLocalCache(),
+    ...(local && { experimentalForceLongPolling: true }),
+  });
+  if (local) {
+    connectAuthEmulator(auth, `http://${configuration.host}:${configuration.authPort}`, { disableWarnings: true });
+    connectFirestoreEmulator(firestore, configuration.host, configuration.firestorePort);
+  }
   return { app, auth, firestore, configuration };
 }
 
 let client: ReturnType<typeof createClient> | undefined;
 
 export function getFirebaseClient(configuration: FirebaseConfiguration) {
-  if (configuration.status !== 'emulators') return null;
+  if (configuration.status !== 'emulators' && configuration.status !== 'pilot') return null;
+  const pilotBuild = import.meta.env.MODE === 'private-release' && import.meta.env.PROD;
+  if ((configuration.status === 'pilot') !== pilotBuild) return null;
   client ??= createClient(configuration);
   return client;
 }

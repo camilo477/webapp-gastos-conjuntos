@@ -1,5 +1,7 @@
 # QA móvil física pendiente
 
+**Decisión del piloto privado.** MOB-01 a MOB-16 quedan diferidos en Android y iPhone. El usuario acepta el riesgo móvil para la beta. Se conservan el procedimiento y la evidencia histórica.
+
 Este plan prepara pruebas; **no registra Android/iPhone físicos aprobados**.
 Firefox/WebKit headless, viewports, cámara de canvas y selector automatizado no
 demuestran instalación, teclado virtual, permisos reales o supervivencia a presión

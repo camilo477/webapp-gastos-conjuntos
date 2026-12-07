@@ -69,7 +69,7 @@ export async function joinTrip(client: FirebaseClient, code: InvitationCode, raw
   await validateInvitation(client, code);
   const idToken = await user.getIdToken(true), cfg = client.configuration;
   if (client.auth.currentUser?.uid !== user.uid) throw new AccessError('La sesión cambió.');
-  const response = await fetch(`http://${cfg.host}:${cfg.firestorePort}/v1/projects/${cfg.options.projectId}/databases/(default)/documents:commit`, {
+  const response = await fetch(cfg.commitUrl, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
     body: JSON.stringify({ writes: blindJoinWrites(cfg.options.projectId, code, user.uid, displayName) }),
     credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000),

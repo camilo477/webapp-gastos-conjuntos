@@ -22,7 +22,10 @@ import type { ThemePreference } from './theme';
 const ConnectedApp = lazy(() => import('../features/access/ConnectedApp'));
 
 export function App({ initialCode = '' }: { initialCode?: string }) {
-  return firebaseConfiguration.status === 'emulators' ? <Suspense fallback={<main><h1>Abriendo entorno local…</h1></main>}><ConnectedApp initialCode={initialCode} /></Suspense> : <DemoApp />;
+  if (import.meta.env.MODE === 'private-release' && firebaseConfiguration.status !== 'pilot') {
+    return <main><h1>Piloto sin activar</h1><p>Abre la dirección HTTPS indicada por el organizador.</p></main>;
+  }
+  return firebaseConfiguration.status === 'emulators' || firebaseConfiguration.status === 'pilot' ? <Suspense fallback={<main><h1>Abriendo la aplicación…</h1></main>}><ConnectedApp initialCode={initialCode} /></Suspense> : <DemoApp />;
 }
 
 function DemoApp() {

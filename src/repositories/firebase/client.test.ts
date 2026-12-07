@@ -34,3 +34,18 @@ describe('modular SDK initialization', () => {
     expect(mocks.initializeApp).toHaveBeenCalledTimes(1);
   });
 });
+
+it('keeps real SDK services isolated to the private artifact and uses in-memory Firestore', async () => {
+  const configuration = { status: 'pilot' as const, options: { projectId: 'fixture-only', appId: 'fixture', apiKey: 'fixture', authDomain: 'fixture-only.firebaseapp.com' }, commitUrl: 'unused' };
+  const { getFirebaseClient } = await import('./client');
+  expect(getFirebaseClient(configuration)).toBeNull();
+  try {
+    vi.stubEnv('MODE', 'private-release');
+    vi.stubEnv('PROD', true);
+    expect(getFirebaseClient(configuration)?.auth).toBe(mocks.auth);
+    expect(mocks.initializeApp).toHaveBeenCalledWith(configuration.options, 'gastos-pilot');
+    expect(mocks.initializeFirestore).toHaveBeenCalledWith(mocks.app, { localCache: 'memory' });
+    expect(mocks.connectFirestoreEmulator).not.toHaveBeenCalled();
+    expect(mocks.connectAuthEmulator).not.toHaveBeenCalled();
+  } finally { vi.unstubAllEnvs(); }
+});

@@ -1,5 +1,7 @@
 # Fase 8B-1 · Validación desde el navegador del PC
 
+**Decisión posterior.** Los 16 casos físicos en ambas plataformas quedan diferidos. La evidencia de escritorio basta para preparar este piloto privado.
+
 El 7 de diciembre de 2026 se ensayó la PWA en Ubuntu por indicación del usuario. La primera pasada local usó la aplicación de `409a7595b10bff65c8f1a349fb4e7828954a60e5`. La prueba de instalación y sus resultados se publicaron en `82b8a55`. La CI de esa revisión detectó además un defecto de interfaz al unificar gastos con fotos. Las cuentas, viajes y gastos son sintéticos. Para imágenes se usaron archivos de prueba y, en el recorrido público de Openverse, una miniatura con atribución.
 
 ## Entorno y resultados de la primera pasada local

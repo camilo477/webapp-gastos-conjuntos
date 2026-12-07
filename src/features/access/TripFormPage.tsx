@@ -19,7 +19,7 @@ export function TripFormPage({ existing }: { existing?: TripRecord }) {
   const [currency, setCurrency] = useState<Currency>('COP'), [amount, setAmount] = useState(''), [cover, setCover] = useState(existing?.cover?.key ?? '');
   if (!user) return <Navigate to="/login" replace />;
   if (user.isAnonymous || !user.emailVerified || existing && existing.ownerId !== user.uid) return <Notice title="No disponible"><p>Se requiere la cuenta verificada del organizador. <a href="/verificar">Verificar correo</a></p></Notice>;
-  return <><PageHeader title={existing ? 'Editar viaje' : 'Crear viaje'} description={existing ? 'Fechas, zona y moneda permanecen fijas.' : 'El viaje empieza contigo. Después podrás invitar hasta nueve personas.'} />
+  return <><PageHeader title={existing ? 'Editar viaje' : 'Crear viaje'} description={existing ? 'Fechas, zona y moneda permanecen fijas.' : 'La creación requiere autorización del administrador del piloto. Después podrás invitar hasta nueve personas.'} />
     <form onSubmit={event => { event.preventDefault(); void action.run(async () => {
       const metadata = { title, destination: destination.trim() || null, cover: cover ? { kind: 'icon', key: cover } : null };
       if (existing) { await editTripMetadata(client,existing.id,existing.metadataVersion,metadata); navigate(`/viajes/${existing.id}`); }

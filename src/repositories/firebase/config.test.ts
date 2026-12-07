@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFirebaseConfiguration } from './config';
+import { readFirebaseConfiguration, readPilotConfiguration } from './config';
 
 const emulator = {
   VITE_FIREBASE_MODE: 'emulators', VITE_FIREBASE_PROJECT_ID: 'demo-gastos-compartidos',
@@ -33,5 +33,27 @@ describe('Firebase environment boundary', () => {
     { VITE_FIREBASE_API_KEY: '' }, { VITE_FIREBASE_APP_ID: '' }, { VITE_FIREBASE_AUTH_DOMAIN: '' },
   ])('blocks incomplete or unsafe settings: %j', patch => {
     expect(readFirebaseConfiguration({ ...emulator, ...patch }, true).status).toBe('invalid');
+  });
+});
+
+describe('private Hosting boundary', () => {
+  // Test values are assembled at runtime and never enter the application build.
+  const projectId = 'fixture-only';
+  const origin = `https://${projectId}.web.app`;
+  const options = { projectId, authDomain: `${projectId}.firebaseapp.com`, appId: '1:123:web:abcd', apiKey: 'AIza' + '0'.repeat(35) };
+
+  it('uses the same validated project for the SDK and the authenticated commit', () => {
+    expect(readPilotConfiguration({ ...options, storageBucket: 'ignored' }, origin)).toEqual({
+      status: 'pilot', options,
+      commitUrl: `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents:commit`,
+    });
+  });
+  it.each(['http://fixture-only.web.app', 'https://fixture-only.firebaseapp.com', 'https://fixture-only.web.app.example.invalid',
+    'https://fixture-only--preview.web.app', 'http://localhost:4173', 'https://different.web.app'])('stays disconnected on %s', other => {
+    expect(readPilotConfiguration(options, other).status).toBe('invalid');
+  });
+  it.each([null, {}, { ...options, projectId: 'demo-fixture' }, { ...options, authDomain: 'other.firebaseapp.com' },
+    { ...options, apiKey: 'missing' }, { ...options, appId: 'demo' }])('refuses missing or inconsistent SDK settings', value => {
+    expect(readPilotConfiguration(value, origin).status).toBe('invalid');
   });
 });

@@ -51,16 +51,22 @@ mide el botón Guardar mientras llega un snapshot de otro miembro. Ocultar la
 confirmación pendiente de IndexedDB debe conservar el espacio del aviso.
 Consultar el informe y el checklist para
 las pruebas móviles físicas y las decisiones de piloto pendientes.
-Mantener producción deshabilitada; cierre y reasignación requieren garantías
+El lanzamiento real requiere autorización final. Cierre y reasignación requieren garantías
 demostradas y decisiones ratificadas. Fase 8B-1 autorizada para QA privada.
 El usuario seleccionó el navegador de PC. Consultar `docs/phase8b/MOBILE_QA_REPORT.md`
-antes de atribuir resultados a móviles. No iniciar 8B-2/8B-3 ni desplegar.
+antes de atribuir resultados a móviles. MOB-01 a MOB-16 están diferidos para Android y iPhone.
 Mantener Firestore en memoria: la cola propia es la única cola financiera.
 No afirmar guardado hasta completar la transacción IDB ni confirmación antes de
 read-back canónico del servidor. No descartar propuestas rechazadas. No producir
 saldos fuera del motor ni resolver por timestamps. Los pares merge son atómicos;
 componentes incompatibles permanecen provisionales. Cierre y reasignación siguen
-bloqueados. Firebase solo demo-/loopback, incluido build `emulator-pwa` explícito.
+bloqueados. Desarrollo, CI y `emulator-pwa` solo usan demo-/loopback.
+El usuario autorizó preparar el MVP privado con Auth, Firestore y Hosting clásico
+en Spark. Consultar `docs/phase8b/PRIVATE_RELEASE.md`. El build `private-release`
+es exclusivo del origen canónico y su proyecto aprobado. Conservar los controles
+de predeploy, el permiso de organizador administrado fuera del cliente y la
+separación de las configuraciones. Región, origen, activación y publicación
+requieren aprobación final. Mantener facturación, Storage y Functions apagados.
 
 ## Git y publicación
 

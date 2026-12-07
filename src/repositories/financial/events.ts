@@ -116,7 +116,7 @@ export async function persistOperations(client: FirebaseClient,tripId: string,ra
   try {
     const writes = operations.map(operation => ({ update: { name: `projects/${cfg.options.projectId}/databases/(default)/documents/trips/${tripId}/events/${operation.operationId}`,
       fields: Object.fromEntries(Object.entries(operation).filter(([key]) => key !== 'receivedAt').map(([key,value]) => [key,firestoreValue(value)])) },currentDocument: { exists: false },updateTransforms: [{ fieldPath: 'receivedAt',setToServerValue: 'REQUEST_TIME' }] }));
-    const response = await fetch(`http://${cfg.host}:${cfg.firestorePort}/v1/projects/${cfg.options.projectId}/databases/(default)/documents:commit`,{
+    const response = await fetch(cfg.commitUrl,{
       method: 'POST',headers: { 'Content-Type': 'application/json',Authorization: `Bearer ${token}` },body: JSON.stringify({ writes }),signal: AbortSignal.timeout(15000),cache: 'no-store',credentials: 'omit',redirect: 'error',referrerPolicy: 'no-referrer',
     });
     if (!response.ok) {

@@ -17,7 +17,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let active = true, unsubscribe = () => {};
     void import('../../repositories/firebase/client').then(async ({ getFirebaseClient }) => {
       const value = getFirebaseClient(firebaseConfiguration);
-      if (!value) throw new Error('Emulators required.');
+      if (!value) throw new Error('Configuración Firebase necesaria.');
       await prepareAuth(value);
       if (!active) return;
       setClient(value);
@@ -30,6 +30,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => { active = false; unsubscribe(); };
   }, []);
   if (error) return <main id="main"><Notice kind="error" title="No se pudo preparar la sesión"><p>{error}</p></Notice></main>;
-  if (!ready || !client) return <main id="main" aria-busy="true"><h1>Preparando sesión local…</h1></main>;
+  if (!ready || !client) return <main id="main" aria-busy="true"><h1>Preparando sesión…</h1></main>;
   return <sessionContext.Provider value={{ client, user }}>{children}</sessionContext.Provider>;
 }

@@ -14,9 +14,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'reset' }) {
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const title = mode === 'register' ? 'Crear cuenta' : mode === 'reset' ? 'Recuperar acceso' : 'Iniciar sesión';
   if (user && mode !== 'reset') return <><PageHeader title="Ya tienes una sesión" /><Notice title={user.isAnonymous ? 'Sesión de invitado' : 'Cuenta activa'}><p>Para acceder con otra identidad, cierra esta sesión desde el menú. El nombre no recupera una identidad anterior.</p></Notice><Link className="button primary" to="/viajes">Ver mis viajes</Link></>;
-  return <><PageHeader title={title} description="Cuenta del organizador · entorno local de emuladores" />
+  return <><PageHeader title={title} description="Cuenta del organizador" />
     <form onSubmit={event => { event.preventDefault(); void action.run(async () => {
-      if (mode === 'reset') { await resetPassword(client,email); action.setMessage('Si la cuenta existe, recibirás instrucciones. En este entorno, el enlace se entrega en el emulador local.'); }
+      if (mode === 'reset') { await resetPassword(client,email); action.setMessage('Si la cuenta existe, recibirás instrucciones para recuperar el acceso.'); }
       else if (mode === 'register') { await registerOrganizer(client,email,password,name); navigate('/verificar'); }
       else { await loginOrganizer(client,email,password); navigate('/viajes'); }
     }); }}>

@@ -16,7 +16,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const { client } = useSession(), action = useAction(), navigate = useNavigate();
   const [raw, setRaw] = useState(initialCode), [name, setName] = useState(''), [code, setCode] = useState<InvitationCode | null>(null);
   return <><PageHeader title="Unirse a un viaje" description="Escanea el QR, pega el enlace o introduce el código completo." />
-    <Notice title="Conserva tu acceso"><p>Si eliminas los datos de la aplicación o cambias de dispositivo, puedes perder el acceso a esta identidad anónima. No hay recuperación automática por nombre.</p></Notice>
+    <Notice title="Conserva tu acceso"><p>Si eliminas los datos de la aplicación o cambias de dispositivo, puedes perder el acceso a esta identidad anónima. Para conservar el acceso en otros dispositivos, crea una cuenta con correo antes de validar la invitación. Una cuenta nueva no recupera la participación anterior.</p></Notice>
     <ActionFeedback error={action.error} message={action.message} />
     {!code ? <><form onSubmit={event => { event.preventDefault(); void action.run(async () => { const parsed = parseInvitationCode(raw); await validateInvitation(client,parsed); setCode(parsed); action.setMessage('Invitación disponible. El cupo se confirmará al ingresar.'); }); }}>
       <Field label="Código completo o enlace" value={raw} onChange={event => setRaw(event.target.value)} required autoComplete="off" spellCheck={false} />

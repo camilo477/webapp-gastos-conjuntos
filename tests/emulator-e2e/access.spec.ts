@@ -1,3 +1,4 @@
+import { approveVerifiedOrganizer } from './approveOrganizer';
 import { horizontalOverflow } from './diagnostics';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
@@ -20,7 +21,7 @@ async function register(page: Page, request: APIRequestContext) {
   const code = data.oobCodes.find(value => value.email === email && value.requestType === 'VERIFY_EMAIL');
   expect(code).toBeTruthy();
   const verified = await request.post(`${authOrigin}/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-not-a-real-api-key`,{ data: { oobCode: code!.oobCode } });
-  expect(verified.ok()).toBe(true);
+  await approveVerifiedOrganizer(request, verified);
   await page.goto('/verificar'); await page.getByRole('button',{ name: 'Actualizar verificación' }).click();
   await expect(page.getByText('Tu correo está verificado.',{ exact: true })).toBeVisible();
   return email;

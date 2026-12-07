@@ -1,3 +1,4 @@
+import { approveVerifiedOrganizer } from '../emulator-e2e/approveOrganizer';
 import { tripDates } from '../emulator-e2e/tripDates';
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Page, Browser } from '@playwright/test';
@@ -9,7 +10,7 @@ export async function owner(page: Page,request: APIRequestContext) {
   await expect(page.getByRole('heading',{ name: 'Verificar correo',exact: true })).toBeVisible();
   const records = await (await request.get('http://127.0.0.1:9199/emulator/v1/projects/demo-gastos-compartidos/oobCodes')).json() as { oobCodes: { email: string;oobCode: string }[] };
   const record = records.oobCodes.find(row => row.email === email)!;
-  expect((await request.post('http://127.0.0.1:9199/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-not-a-real-api-key',{ data: { oobCode: record.oobCode } })).ok()).toBe(true);
+  await approveVerifiedOrganizer(request, await request.post('http://127.0.0.1:9199/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-not-a-real-api-key',{ data: { oobCode: record.oobCode } }));
   await page.goto('/verificar'); await page.getByRole('button',{ name: 'Actualizar verificación' }).click(); await expect(page.getByText('Tu correo está verificado.',{ exact: true })).toBeVisible();
   return email;
 }

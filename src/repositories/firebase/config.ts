@@ -1,11 +1,15 @@
+import { pilotOptions, type WebOptions } from './pilot';
+
 export type FirebaseEnvironment = Readonly<Record<string, string | boolean | undefined>>;
 
 export type FirebaseConfiguration =
   | { status: 'demo'; message: string }
   | { status: 'invalid'; message: string }
+  | { status: 'pilot'; options: WebOptions; commitUrl: string }
   | {
       status: 'emulators';
-      options: { apiKey: string; appId: string; projectId: string; authDomain: string };
+      options: WebOptions;
+      commitUrl: string;
       host: string;
       authPort: number;
       firestorePort: number;
@@ -42,7 +46,20 @@ export function readFirebaseConfiguration(env: FirebaseEnvironment, development:
   ) {
     return { status: 'invalid', message: 'Configuración local incompleta o inválida. Revisa .env.example; se requiere un proyecto demo- y puertos distintos en loopback.' };
   }
-  return { status: 'emulators', options: { projectId, apiKey, appId, authDomain }, host, authPort, firestorePort };
+  const commitUrl = firestoreCommitUrl(`http://${host}:${firestorePort}`, projectId);
+  return { status: 'emulators', commitUrl, options: { projectId, apiKey, appId, authDomain }, host, authPort, firestorePort };
 }
 
-export const firebaseConfiguration = readFirebaseConfiguration(import.meta.env, import.meta.env.DEV);
+function firestoreCommitUrl(origin: string, projectId: string) {
+  return `${origin}/v1/projects/${projectId}/databases/(default)/documents:commit`;
+}
+
+export function readPilotConfiguration(value: unknown, origin: string): FirebaseConfiguration {
+  const options = pilotOptions(value, origin);
+  if (!options) return { status: 'invalid', message: 'El piloto requiere la configuración de su proyecto y su dirección HTTPS autorizada.' };
+  return { status: 'pilot', options, commitUrl: firestoreCommitUrl('https://firestore.googleapis.com', options.projectId) };
+}
+
+export const firebaseConfiguration = import.meta.env.MODE === 'private-release' && import.meta.env.PROD
+  ? readPilotConfiguration(JSON.parse(document.getElementById('pilot-config')?.textContent || 'null'), window.location.origin)
+  : readFirebaseConfiguration(import.meta.env, import.meta.env.DEV);

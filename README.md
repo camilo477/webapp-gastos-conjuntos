@@ -6,7 +6,7 @@ PWA privada para gastos de viajes entre 2 y 10 personas.
 Registro, verificación/recuperación, sesión anónima, viajes e invitaciones usan datos
 locales reales en modo emuladores. Gastos, abonos, revisiones, balances, presupuestos
 y estadísticas se derivan del registro financiero v2. Sin configuración permanece la demostración.
-No se habilita producción. La Fase 1 conserva su aceptación provisional y sus
+El piloto tiene un build propio para Firebase Spark y Hosting HTTPS. Su activación requiere el proyecto del responsable y autorización final. [Preparar y lanzar el piloto](docs/phase8b/PRIVATE_RELEASE.md). La Fase 1 conserva su aceptación provisional y sus
 [pruebas multiplataforma pendientes](docs/phase1/AUTOMATED_TEST_REPORT.md).
 
 Git: `main`. Antes de comenzar Fase 8A se verificó la Fase 7 publicada en
@@ -17,7 +17,7 @@ La revisión inicial de Fase 8A registra un [inventario de riesgos](docs/phase8a
 y la [auditoría integral](docs/phase8a/REPORT.md). Incluye
 [checklist de lanzamiento](docs/phase8a/RELEASE_CHECKLIST.md),
 [plan Firebase Spark/Raspberry](docs/phase8a/DEPLOYMENT_PLAN.md) y
-[QA Android/iPhone pendiente](docs/phase8a/MOBILE_TEST_PLAN.md). No certifica preparación productiva.
+[QA Android/iPhone diferida](docs/phase8a/MOBILE_TEST_PLAN.md). No certifica preparación productiva.
 La Fase 8B-1 registra la instalación de la PWA en un navegador de escritorio y las
 regresiones con dos sesiones en el PC. [Resultados y reproducción](docs/phase8b/MOBILE_QA_REPORT.md).
 
@@ -50,6 +50,7 @@ el modo de emuladores descrito abajo. Usar únicamente datos sintéticos.
 | `npm run lint` | ESLint sobre código, pruebas y configuración |
 | `npm test` | Vitest + Testing Library, sin servicios reales |
 | `npm run test:domain` | Motor y contratos en Node, sin setup de React/DOM |
+| `npm run build:pilot` | Candidato de Hosting en `dist-private/`. El proyecto y el origen se vinculan antes de publicar |
 | `npm run build` | Typecheck + build PWA en `dist/` |
 | `npm run preview` | Build local en `http://127.0.0.1:4173` |
 | `npm run check` | Lint + Vitest + typecheck/build |
@@ -87,7 +88,7 @@ solo queda confirmado después de publicar y comprobar la ejecución en GitHub.
 ## Firebase y emuladores
 
 La ausencia de configuración habilita la demostración. No se conecta a servicios
-Firebase. El build de producción tampoco habilita Firebase en esta fase.
+Firebase. El build convencional mantiene ese comportamiento.
 
 Para probar acceso y finanzas locales:
 
@@ -99,7 +100,7 @@ Para probar acceso y finanzas locales:
    impreso por **Auth Emulator** en su terminal. Volver a `/verificar` y pulsar
    «Actualizar verificación». No se envía correo real. Recuperación funciona
    de la misma forma mediante `/recuperar` y el enlace local impreso.
-5. Crear el viaje desde `/viajes/nuevo`. En detalles se puede editar título,
+5. Autorizar al organizador en el Firestore local como se indica debajo. Crear el viaje desde `/viajes/nuevo`. En detalles se puede editar título,
    destino o icono, consultar personas y generar/revocar invitaciones.
 6. Abrir el enlace/QR en otro perfil de navegador: validar, escribir nombre y
    confirmar ingreso. El código manual contiene UUID del viaje y token completo.
@@ -115,6 +116,16 @@ Para probar acceso y finanzas locales:
 9. Abrir el mismo viaje en dos perfiles: los eventos confirmados se actualizan
    sin recarga. Si hay ramas incompatibles o datos incompletos, los balances
    son provisionales y se excluyen las entidades afectadas del subtotal.
+
+Para autorizar un organizador del emulador, obtener el ID del documento de su perfil recién creado y usarlo como UID. Estos comandos apuntan al laboratorio de loopback.
+
+```bash
+lab_docs='http://127.0.0.1:8180/v1/projects/demo-gastos-compartidos/databases/(default)/documents'
+curl -fsS -H 'Authorization: Bearer owner' "$lab_docs/users"
+read -rp 'UID del perfil sintético: ' lab_uid
+curl -fsS -X PATCH -H 'Authorization: Bearer owner' -H 'Content-Type: application/json' \
+  -d '{"fields":{"enabled":{"booleanValue":true}}}' "$lab_docs/pilotOrganizers/$lab_uid"
+```
 
 Auth conserva sesión en IndexedDB, con fallback localStorage. La cola financiera
 usa exclusivamente IndexedDB propio, separado por proyecto/UID/viaje/operación.
@@ -172,11 +183,7 @@ PWA reales conectados exclusivamente a emuladores. La configuración loopback no
 permite otro móvil en LAN: pruebas físicas requieren revisar origen/HTTPS, sin
 cambiar silenciosamente el cerrojo contra producción.
 
-En una fase posterior habrá que proporcionar `projectId`, `apiKey`, `appId` y
-`authDomain` de la configuración web del proyecto de pruebas, elegir región y
-proveedores Auth, autorizar dominios y validar reglas. Las variables `VITE_` son
-públicas en el bundle: nunca colocar claves privadas, cuentas de servicio ni
-contraseñas. Esta fase no habilita un modo de producción ni despliega servicios.
+La configuración web del piloto se obtiene de la CLI oficial y queda fuera de Git. La guía explica región, origen, Auth, reglas y Hosting. [Lanzamiento privado](docs/phase8b/PRIVATE_RELEASE.md)
 
 ## PWA
 
@@ -264,13 +271,13 @@ la aplicación. Las pantallas React no trasladan su motor simulado.
 - [Plan de Fase 4](docs/phase4/PLAN.md), [informe](docs/phase4/REPORT.md)
   y [resumen de pruebas](docs/phase4/test-results-summary.json).
 
-Hay gastos y abonos persistidos exclusivamente en emuladores y actualizaciones
+Las pruebas de las fases anteriores validaron gastos y abonos en emuladores y actualizaciones
 con outbox durable y sincronización entre dispositivos activos. No hay cuentas
 de producción ni despliegue público. Las miniaturas son privadas en emuladores. **Finalizar y reasignar identidad histórica
 permanecen deshabilitados** hasta verificar sus garantías. Revocar conserva
 personas e historial, bloquea el servidor y evita reingreso del mismo UID;
 no puede borrar copias previamente descargadas ni identificar humanos únicos.
-El cierre técnico de 8A está documentado. La QA física y la autorización de 8B siguen pendientes.
+El cierre técnico de 8A está documentado. La QA física está diferida para la beta privada.
 
 - [Plan de Fase 5](docs/phase5/PLAN.md), [informe](docs/phase5/REPORT.md) y
   [resumen de pruebas](docs/phase5/test-results-summary.json).

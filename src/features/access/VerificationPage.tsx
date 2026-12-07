@@ -10,8 +10,8 @@ export function VerificationPage() {
   const { client, user } = useSession(), action = useAction();
   if (!user) return <Navigate to="/login" replace />;
   return <><PageHeader title="Verificar correo" description={user.email ?? 'Esta identidad no tiene correo.'} />
-    <p>{user.emailVerified ? 'Tu correo está verificado.' : 'Abre el enlace de verificación entregado por Firebase Auth Emulator y actualiza el estado. La creación de viajes requiere correo verificado.'}</p>
+    <p>{user.emailVerified ? 'Tu correo está verificado.' : 'Abre el enlace de verificación de tu cuenta y actualiza el estado. La creación de viajes requiere correo verificado.'}</p>
     <ActionFeedback error={action.error} message={action.message} />
-    <div className="action-row"><Button disabled={action.pending || user.isAnonymous} onClick={() => { void action.run(async () => { await refreshVerification(client); action.setMessage('Estado de verificación actualizado.'); }); }}>Actualizar verificación</Button><Button variant="secondary" disabled={action.pending || user.isAnonymous} onClick={() => { void action.run(async () => { await sendVerification(client); action.setMessage('Enlace solicitado al emulador local.'); }); }}>Reenviar verificación</Button><Link to="/viajes">Mis viajes</Link></div>
+    <div className="action-row"><Button disabled={action.pending || user.isAnonymous} onClick={() => { void action.run(async () => { await refreshVerification(client); action.setMessage('Estado de verificación actualizado.'); }); }}>Actualizar verificación</Button><Button variant="secondary" disabled={action.pending || user.isAnonymous} onClick={() => { void action.run(async () => { await sendVerification(client); action.setMessage('Enlace de verificación solicitado.'); }); }}>Reenviar verificación</Button><Link to="/viajes">Mis viajes</Link></div>
   </>;
 }
