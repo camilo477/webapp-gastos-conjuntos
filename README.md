@@ -18,6 +18,8 @@ y la [auditoría integral](docs/phase8a/REPORT.md). Incluye
 [checklist de lanzamiento](docs/phase8a/RELEASE_CHECKLIST.md),
 [plan Firebase Spark/Raspberry](docs/phase8a/DEPLOYMENT_PLAN.md) y
 [QA Android/iPhone pendiente](docs/phase8a/MOBILE_TEST_PLAN.md). No certifica preparación productiva.
+La Fase 8B-1 registra la instalación de la PWA en un navegador de escritorio y las
+regresiones con dos sesiones en el PC. [Resultados y reproducción](docs/phase8b/MOBILE_QA_REPORT.md).
 
 ## Requisitos e instalación
 

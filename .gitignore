@@ -93,6 +93,7 @@ test-results/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+gastos-qa-pwa-*/
 trace.zip
 *.trace.zip
 

@@ -52,7 +52,9 @@ confirmación pendiente de IndexedDB debe conservar el espacio del aviso.
 Consultar el informe y el checklist para
 las pruebas móviles físicas y las decisiones de piloto pendientes.
 Mantener producción deshabilitada; cierre y reasignación requieren garantías
-demostradas y decisiones ratificadas. No iniciar Fase 8B ni desplegar.
+demostradas y decisiones ratificadas. Fase 8B-1 autorizada para QA privada.
+El usuario seleccionó el navegador de PC. Consultar `docs/phase8b/MOBILE_QA_REPORT.md`
+antes de atribuir resultados a móviles. No iniciar 8B-2/8B-3 ni desplegar.
 Mantener Firestore en memoria: la cola propia es la única cola financiera.
 No afirmar guardado hasta completar la transacción IDB ni confirmación antes de
 read-back canónico del servidor. No descartar propuestas rechazadas. No producir
