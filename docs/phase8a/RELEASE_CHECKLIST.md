@@ -12,7 +12,7 @@ distintas. Ver [informe](REPORT.md), [preparación](DEPLOYMENT_PLAN.md) y
 | Dos dispositivos y pestañas | Cuatro gastos de dos identidades convergen en ambos órdenes en Firefox y WebKit | IDs comprobados en servidor y balances iguales, ambos órdenes |
 | Rechazos, revocación, cambio de usuario y SW | Suite offline local con 43 aprobadas, una omisión de perfil en WebKit. Las propuestas rechazadas se conservaron al cambiar o revocar el acceso | Propuestas conservadas; datos A nunca en B |
 | Security Rules, Auth, invitaciones y adjuntos | 204/204 pruebas de reglas. Denegación por viaje ajeno, revocación, falso autor e inmutabilidad comprobadas en emuladores | Conservar denegación y límites de reglas verificados antes de conectar un proyecto real |
-| CI | Código 9bf3c4b publicado. Pasaron validate y los 12 jobs de navegador (274 aprobadas, 2 omisiones específicas de perfil) | Verificar Actions del SHA final; sin suites ocultas/omitidas como éxito |
+| CI | 13 trabajos verdes en 9bf3c4b. La repetición de 3ca828c detectó el salto de «Guardar gasto» en Firefox. La regresión y la corrección están en el informe | Exigir los 13 trabajos de Actions en el SHA que corrige el salto |
 | Accesibilidad y responsive | 40/40 del shell en Firefox/WebKit. La página de viaje a 320 px y texto al 200 % incluye los controles financieros cargados | Completar motores disponibles; QA de lector/teclado en móviles |
 | Cámara/galería y PWA física | Pendiente Android/iPhone reales | Ejecutar MOB-01–16 y registrar versiones/origen |
 | Openverse público | El 7 de diciembre la búsqueda pública filtrada volvió a dar 504. La descarga CORS comprobada en noviembre se conserva como evidencia histórica | Opcional: mantener fallback; no anunciar búsqueda pública estable |

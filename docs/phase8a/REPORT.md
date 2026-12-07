@@ -43,7 +43,25 @@ historial a otra persona. Ambos controles siguen deshabilitados.
 
 ## Verificación de la implementación en GitHub
 
-El commit de código `9bf3c4b9eb824cb27f46e8f1b124c580a619f1cc` se publicó en
+La repetición en el commit documental `3ca828c` descubrió un fallo intermitente
+en la edición simultánea. La traza de Firefox muestra que entre presionar y soltar
+«Guardar gasto» llegó un snapshot del otro miembro. El aviso de descarga
+desapareció, y el segundo navegador nunca envió su revisión.
+[Traza y log del trabajo](https://github.com/camilo477/webapp-gastos-conjuntos/actions/runs/47851850666/job/146743271352).
+
+Una regresión local reprodujo el desplazamiento del botón de 1408,73 a
+1354,73 px. El indicador ahora reserva ese espacio mientras espera el acuse de
+IndexedDB. Durante la espera, el aviso de descarga queda oculto tanto en la
+pantalla como para los lectores de pantalla. Se comprueban la posición del
+botón, la salida del formulario tras guardar y las dos revisiones del historial
+con subtotal provisional de cero en ambos clientes. La regresión pasó tres
+veces por motor en Firefox y WebKit. Una comprobación adicional a 320 px pasó
+en ambos motores. Pasaron también los cuatro casos dirigidos
+de apertura fallida y caché recuperable, las 263 pruebas Vitest, lint, typecheck
+y build. La comprobación remota de esta corrección corresponde al check
+`Application checks` del commit que la contiene en `main`.
+
+El primer commit de correcciones `9bf3c4b9eb824cb27f46e8f1b124c580a619f1cc` se publicó en
 `main` y se comprobó contra el SHA remoto. La ejecución 47846922834 aprobó
 `validate` y los doce trabajos de navegador. [GitHub Actions](https://github.com/camilo477/webapp-gastos-conjuntos/actions/runs/47846922834).
 

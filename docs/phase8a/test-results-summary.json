@@ -294,6 +294,23 @@
       },
       "browserSkips": "Persistent-profile process test is Firefox-only. Chromium and WebKit each skip that case."
     },
-    "technicalClosure": "Accepted in emulators. Physical QA, pilot decisions and explicit authorization remain outstanding."
+    "technicalClosure": "Accepted in emulators. Physical QA, pilot decisions and explicit authorization remain outstanding.",
+    "followup": {
+      "documentationCommit": "3ca828c39c44b997d923b13d67be45b3b1b06bea",
+      "run": 47851850666,
+      "failedTest": "firefox/access: simultaneous edits",
+      "reproducedButtonShiftPx": 54,
+      "rootCause": "Cache receipt text was removed between pointer press and release during a peer update. The guest form did not submit.",
+      "correction": "Keep the hidden receipt in the layout until the durable snapshot is acknowledged.",
+      "local": {
+        "firefoxWebkitConcurrentEdits": 6,
+        "width320AdditionalProbes": 2,
+        "cacheAndOpeningFailures": 4,
+        "vitestPassed": 263,
+        "lint": "passed",
+        "typecheck": "passed",
+        "build": "passed"
+      }
+    }
   }
 }

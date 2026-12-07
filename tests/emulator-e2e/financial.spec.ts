@@ -153,7 +153,24 @@ test('simultaneous edits preserve both proposals and show provisional balances i
     await page.goto(base); await add(page,'Edición simultánea','100'); await expect(guest.getByRole('link',{ name: /Edición simultánea/ })).toBeVisible();
     await page.getByRole('link',{ name: /Edición simultánea/ }).click(); await page.getByRole('link',{ name: 'Editar gasto',exact: true }).click();
     await guest.getByRole('link',{ name: /Edición simultánea/ }).click(); await guest.getByRole('link',{ name: 'Editar gasto',exact: true }).click(); await expect(guest.getByLabel('Importe en COP',{ exact: true })).toHaveValue('100');
-    await page.getByLabel('Importe en COP',{ exact: true }).fill('120'); await guest.getByLabel('Importe en COP',{ exact: true }).fill('90'); await page.getByRole('button',{ name: 'Guardar gasto',exact: true }).click(); await expect(page.getByTestId('trip-total')).toHaveText('COP $120'); await guest.getByRole('button',{ name: 'Guardar gasto',exact: true }).click();
+    await page.getByLabel('Importe en COP',{ exact: true }).fill('120'); await guest.getByLabel('Importe en COP',{ exact: true }).fill('90');
+    await expect(guest.getByText('Sincronizado',{ exact: true })).toBeVisible();
+    const save = guest.getByRole('button',{ name: 'Guardar gasto',exact: true });
+    const initialTop = await save.evaluate(button => {
+      const status = document.querySelector('[aria-label="Estado de sincronización"]')!;
+      const top = () => button.getBoundingClientRect().top + scrollY;
+      const observer = new MutationObserver(() => {
+        if (!status.textContent?.includes('Actualizando la copia local del viaje')) return;
+        Object.assign(window,{ pendingSaveTop: top() });
+        observer.disconnect();
+      });
+      observer.observe(status,{ childList: true,subtree: true,characterData: true });
+      return top();
+    });
+    await page.getByRole('button',{ name: 'Guardar gasto',exact: true }).click();
+    await expect(page.getByTestId('trip-total')).toHaveText('COP $120');
+    await expect.poll(() => guest.evaluate(() => (window as Window & { pendingSaveTop?: number }).pendingSaveTop)).toBeCloseTo(initialTop,0);
+    await save.click(); await expect(guest).toHaveURL(base);
     for (const actor of [page,guest]) { await expect(actor.getByText('Balances provisionales',{ exact: true })).toBeVisible(); await expect(actor.getByTestId('trip-total')).toHaveText('COP $0'); await actor.getByRole('link',{ name: 'Actividad financiera',exact: true }).click(); await expect(actor.getByRole('heading',{ name: 'Gasto modificado · Edición simultánea',exact: true })).toHaveCount(2); }
   } finally { await context.close(); }
 });
