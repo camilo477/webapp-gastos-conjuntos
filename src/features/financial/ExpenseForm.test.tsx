@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -22,7 +22,12 @@ function form(value: Finance = finance,parent?: ReturnType<typeof prepareOperati
 }
 function show(parent?: ReturnType<typeof prepareOperation>) { return render(form(finance,parent));
 }
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(finance.now));
+});
+afterEach(() => vi.useRealTimers());
 describe('real expense form', () => {
   it('quick entry uses exact domain shares, one payer and all active participants', async () => {
     vi.mocked(enqueue).mockResolvedValue({} as never); show(); const user = userEvent.setup();

@@ -10,7 +10,9 @@ function createClient(configuration: EmulatorConfiguration) {
   // Configure emulator endpoints before exposing services to any caller.
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   connectAuthEmulator(auth, `http://${configuration.host}:${configuration.authPort}`, { disableWarnings: true });
-  const firestore = initializeFirestore(app, { localCache: memoryLocalCache() });
+  // Closed WebChannel responses avoid buffered streams in emulator/browser labs.
+  // Keep the SDK in memory: IndexedDB/outbox still owns financial durability.
+  const firestore = initializeFirestore(app, { localCache: memoryLocalCache(),experimentalForceLongPolling: true });
   connectFirestoreEmulator(firestore, configuration.host, configuration.firestorePort);
   return { app, auth, firestore, configuration };
 }

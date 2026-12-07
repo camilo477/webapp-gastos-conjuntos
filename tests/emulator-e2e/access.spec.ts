@@ -122,11 +122,14 @@ for (const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024]
     await page.goto(`${trip.path}/editar`); const edited = `${trip.title.slice(0,80)} editado`;
     await page.getByLabel('Nombre del viaje').fill(edited); await page.getByRole('button',{ name: 'Guardar cambios', exact: true }).click();
     await expect(page.getByRole('heading',{ name: edited, exact: true })).toBeVisible();
+    // Enlarge the fully rendered financial view, including controls loaded after the title.
+    await expect(page.getByText('Sincronizado',{ exact: true })).toBeVisible();
     await page.evaluate(() => {
       const sizes = [...document.querySelectorAll<HTMLElement>('body *')].map(element => ({ element, size: parseFloat(getComputedStyle(element).fontSize) * 2 }));
       for (const { element, size } of sizes) element.style.fontSize = `${size}px`;
     });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    const layout = await horizontalOverflow(page);
+    expect(layout.scroll,JSON.stringify(layout)).toBeLessThanOrEqual(layout.client);
     if (width < 700) {
       const last = page.getByRole('button',{ name: 'Finalizar viaje', exact: true }); await last.scrollIntoViewIfNeeded();
       await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));

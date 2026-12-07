@@ -1,3 +1,4 @@
+import { tripDates } from '../emulator-e2e/tripDates';
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Page, Browser } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -14,7 +15,7 @@ export async function owner(page: Page,request: APIRequestContext) {
 }
 export async function create(page: Page) {
   const title = `Offline ${randomUUID().slice(0,8)}`;
-  await page.goto('/viajes/nuevo'); await page.getByLabel('Nombre del viaje').fill(title); await page.getByLabel('Fecha inicial',{ exact: true }).fill('2026-11-21'); await page.getByLabel('Fecha final',{ exact: true }).fill('2026-11-24'); await page.getByLabel('Presupuesto total (opcional)',{ exact: true }).fill('400000'); await page.getByRole('button',{ name: 'Crear viaje',exact: true }).click();
+  await page.goto('/viajes/nuevo'); await page.getByLabel('Nombre del viaje').fill(title); await page.getByLabel('Fecha inicial',{ exact: true }).fill(tripDates.start); await page.getByLabel('Fecha final',{ exact: true }).fill(tripDates.end); await page.getByLabel('Presupuesto total (opcional)',{ exact: true }).fill('400000'); await page.getByRole('button',{ name: 'Crear viaje',exact: true }).click();
   await expect(page.getByRole('heading',{ name: title,exact: true })).toBeVisible(); await expect(page.getByText('Sincronizado',{ exact: true })).toBeVisible(); await expect(page.getByText(/Viaje descargado para este usuario/)).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange',() => resolve(),{ once: true })); });
   return new URL(page.url()).pathname;

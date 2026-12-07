@@ -24,6 +24,16 @@ describe('offline conflict and duplicate accounting',() => {
     const otherPayer = financialEventV2Schema.parse({ ...b,payload: expense(100,['A','B'],{ payerIds: ['B'],payerAmounts: [100] }) }); expect(findDuplicateExpenses([a,otherPayer],[])).toHaveLength(0);
     const distant = financialEventV2Schema.parse({ ...b,payload: { ...b.payload,occurredAt: '2026-11-21T18:00:00Z' } }); expect(findDuplicateExpenses([a,distant],[])).toHaveLength(0);
   });
+  it('bounded duplicate review preserves canonical order and every real expense in the ledger',() => {
+    const roots = Array.from({ length: 30 },(_,index) => root(index + 1));
+    const all = findDuplicateExpenses(roots,roots),batch = findDuplicateExpenses(roots,roots,25);
+    expect(all).toHaveLength(435); expect(batch).toHaveLength(25); expect(batch).toEqual(all.slice(0,25));
+    expect(findDuplicateExpenses([...roots].reverse(),[...roots].reverse(),25)).toEqual(batch);
+    expect(total(roots)).toBe(3000n); expect(project(roots).provisional).toBe(false);
+    const decision = prepareDistinct(actor,[batch[0]!.left,batch[0]!.right]);
+    const remaining = findDuplicateExpenses(roots,[...roots,decision],25);
+    expect(remaining).toHaveLength(25); expect(remaining[0]).toEqual(all[1]); expect(total([...roots,decision])).toBe(3000n);
+  });
   it('paired merges count the kept cost once; either missing half is provisional and cannot count',() => {
     const a = root(1),b = root(2),pair = prepareMerge(actor,a,b);
     expect(total([a,b,...pair])).toBe(100n); expect(project([a,b,...pair]).provisional).toBe(false);

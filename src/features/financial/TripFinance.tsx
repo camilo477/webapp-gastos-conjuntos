@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo,useState } from 'react';
 import { Link, Route, Routes, useParams } from 'react-router-dom';
 import { Notice } from '../../components/Notice';
 import type { TripRecord } from '../../repositories/access/contracts';
@@ -40,6 +40,13 @@ function MergeCorrection({ trip,finance }: { trip: TripRecord;finance: Finance }
   const [parent] = useState(() => finance.heads.find(event => event.entityId === entityId));
   return parent ? <ExpenseForm trip={trip} finance={finance} parent={parent} /> : <p>Revisión no disponible.</p>;
 }
+// Mounted only for activity. A heuristic review must not allocate every possible
+// pair while opening balances/forms or mistake a bounded list for a money filter.
+function FinancialActivity({ trip,finance }: { trip: TripRecord;finance: Finance }) {
+  const limit = 25;
+  const pairs = useMemo(() => findDuplicateExpenses(finance.heads.filter(event => !finance.localState!.issues.some(issue => issue.entityId === event.entityId)),finance.events,limit),[finance.heads,finance.localState,finance.events]);
+  return <><LocalOperations groups={finance.pending} currency={trip.currency} /><ConflictReview trip={trip} finance={finance} /><MergeRepairs trip={trip} finance={finance} />{pairs.length === limit && <p className="small muted">Se muestran hasta {limit} coincidencias. Revisa estas propuestas para consultar las siguientes.</p>}<DuplicateReview trip={trip} finance={finance} pairs={pairs} /><ActivityView trip={trip} finance={finance} /></>;
+}
 export function TripFinance({ trip }: { trip: TripRecord }) {
   const finance = useFinance(trip), base = `/viajes/${trip.id}`;
   if (finance.failed) return <Notice kind="error" title="No se pudo confirmar el registro financiero"><p>Comprueba el acceso y la conexión. Los importes no se presentan como definitivos. Recarga para volver a consultar el servidor.</p></Notice>;
@@ -49,7 +56,7 @@ export function TripFinance({ trip }: { trip: TripRecord }) {
     {finance.state.provisional && <Notice kind="warning" title="Balances provisionales"><p>Hay datos incompletos, inválidos o revisiones en conflicto. Las entidades afectadas se excluyen del subtotal validado. No se ha elegido una propuesta automáticamente.</p><ul>{finance.state.issues.map((issue,index) => <li key={index}>{issue.kind === 'budget' ? 'Presupuesto' : issue.kind === 'expense' ? 'Gasto' : issue.kind === 'settlement' ? 'Abono' : 'Registro'}: {issue.reason === 'conflict' ? 'revisiones incompatibles' : issue.reason === 'invalid' ? 'datos inválidos' : 'datos incompletos'}{issue.entityId && <Link to={`${base}/actividad`}> · Ver historial</Link>}</li>)}</ul></Notice>}
     {finance.invalidCount > 0 && <p role="alert">{finance.invalidCount} eventos recibidos no cumplen el contrato v2. Se conserva la incidencia y no se usan como datos válidos.</p>}
     {finance.offlineReady && !finance.canWrite && <Notice kind="warning" title="Edición no disponible"><p>El viaje está cerrado, el acceso fue retirado o faltan metadatos. Las propuestas locales siguen conservadas.</p></Notice>}
-    <Routes><Route index element={<HomeView trip={trip} finance={finance} />} /><Route path="gastos/nuevo" element={<ExpenseForm trip={trip} finance={finance} />} /><Route path="gastos/:entityId" element={<DetailRoute trip={trip} finance={finance} />} /><Route path="gastos/:entityId/editar" element={<EditorRoute trip={trip} finance={finance} kind="expense" />} /><Route path="abonos/nuevo" element={<SettlementForm trip={trip} finance={finance} />} /><Route path="abonos/:entityId/editar" element={<EditorRoute trip={trip} finance={finance} kind="settlement" />} /><Route path="balance" element={<BalanceView trip={trip} finance={finance} />} /><Route path="presupuesto" element={<BudgetView trip={trip} finance={finance} />} /><Route path="estadisticas" element={<StatisticsView trip={trip} finance={finance} />} /><Route path="actividad" element={<><LocalOperations groups={finance.pending} currency={trip.currency} /><ConflictReview trip={trip} finance={finance} /><MergeRepairs trip={trip} finance={finance} /><DuplicateReview trip={trip} finance={finance} pairs={findDuplicateExpenses(finance.heads.filter(event => !finance.localState!.issues.some(issue => issue.entityId === event.entityId)),finance.events)} /><ActivityView trip={trip} finance={finance} /></>} />
+    <Routes><Route index element={<HomeView trip={trip} finance={finance} />} /><Route path="gastos/nuevo" element={<ExpenseForm trip={trip} finance={finance} />} /><Route path="gastos/:entityId" element={<DetailRoute trip={trip} finance={finance} />} /><Route path="gastos/:entityId/editar" element={<EditorRoute trip={trip} finance={finance} kind="expense" />} /><Route path="abonos/nuevo" element={<SettlementForm trip={trip} finance={finance} />} /><Route path="abonos/:entityId/editar" element={<EditorRoute trip={trip} finance={finance} kind="settlement" />} /><Route path="balance" element={<BalanceView trip={trip} finance={finance} />} /><Route path="presupuesto" element={<BudgetView trip={trip} finance={finance} />} /><Route path="estadisticas" element={<StatisticsView trip={trip} finance={finance} />} /><Route path="actividad" element={<FinancialActivity trip={trip} finance={finance} />} />
       <Route path="resolver/:kind/:entityId" element={<ResolutionEditor trip={trip} finance={finance} />} /><Route path="revisar-unificacion/:entityId" element={<MergeCorrection trip={trip} finance={finance} />} /><Route path="*" element={<p>Esta sección no existe.</p>} /></Routes>
   </>;
 }

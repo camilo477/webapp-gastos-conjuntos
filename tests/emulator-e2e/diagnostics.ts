@@ -8,7 +8,7 @@ export async function financialReadiness(page: Page) {
     const element = document.querySelector('[aria-label="Estado de sincronización"]');
     const entry = element && Object.entries(element).find(([key]) => key.startsWith('__reactFiber$'));
     let fiber = entry?.[1] as Fiber | undefined;
-    while (fiber && fiber.type?.name !== 'TripFinance') fiber = fiber.return ?? undefined;
+    while (fiber && !fiber.memoizedProps?.trip) fiber = fiber.return ?? undefined;
     const inspect = (node: Fiber | null | undefined) => {
       if (!node) return null;
       const trip = node.memoizedProps?.trip;
@@ -38,7 +38,7 @@ export async function financialReadiness(page: Page) {
   });
 }
 export async function horizontalOverflow(page: Page) {
-  return page.evaluate(() => ({ width: innerWidth,scroll: document.documentElement.scrollWidth,elements: [...document.querySelectorAll<HTMLElement>('body *')].map(element => {
+  return page.evaluate(() => ({ width: innerWidth,client: document.documentElement.clientWidth,scroll: document.documentElement.scrollWidth,elements: [...document.querySelectorAll<HTMLElement>('body *')].map(element => {
     const box = element.getBoundingClientRect(); return { tag: element.tagName,css: typeof element.className === 'string' ? element.className : '',x: box.x,right: box.right,width: box.width };
   }).filter(box => box.right > innerWidth + 0.5 || box.x < -0.5).slice(0,20) }));
 }

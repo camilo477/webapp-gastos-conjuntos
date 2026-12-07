@@ -5,11 +5,51 @@ import { begin,localImages,syntheticImage,remoteImages } from './helpers';
 const stockId = '8a3d9afc-1111-4111-8111-111111111111';
 const stock = () => ({ id: stockId,title: 'Café sintético CC BY',source: 'synthetic-fixture',creator: 'Synthetic author',creator_url: 'https://commons.wikimedia.org/wiki/User:Synthetic',foreign_landing_url: 'https://commons.wikimedia.org/wiki/Synthetic',url: 'https://upload.wikimedia.org/synthetic.jpg',thumbnail: `https://api.openverse.org/v1/images/${stockId}/thumb/?compressed=true`,license: 'by',license_version: '4.0',license_url: 'https://creativecommons.org/licenses/by/4.0/',mature: false });
 
-test('a simulated camera captures without audio and releases every track after selection',async ({ page,request }) => {
+test('a simulated camera captures without audio and releases every track after selection',async ({ page,request,context }) => {
   await owner(page,request); const base = await create(page); await begin(page,'Cámara simulada');
-  await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = 400; canvas.height = 240; canvas.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;pointer-events:none'; canvas.setAttribute('aria-hidden','true'); document.body.append(canvas); const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#146347'; ctx.fillRect(0,0,400,240); const streams: MediaStream[] = []; let audio = false; setInterval(() => { ctx.fillRect(0,0,400,240); },50); Object.defineProperty(navigator.mediaDevices,'getUserMedia',{ configurable: true,value: async (constraints: MediaStreamConstraints) => { audio = audio || constraints.audio !== false; const stream = canvas.captureStream(10); streams.push(stream); Object.assign(window,{ __cameraStreams: streams,__requestedAudio: audio }); return stream; } }); });
-  await page.getByRole('button',{ name: 'Elegir imagen',exact: true }).click(); await page.getByRole('button',{ name: 'Tomar foto',exact: true }).click(); await expect(page.getByRole('button',{ name: 'Tomar fotografía',exact: true })).toBeEnabled(); await page.getByRole('button',{ name: 'Cambiar cámara',exact: true }).click(); await expect(page.getByRole('button',{ name: 'Tomar fotografía',exact: true })).toBeEnabled(); await page.getByRole('button',{ name: 'Tomar fotografía',exact: true }).click(); await expect(page.getByRole('img',{ name: 'Vista previa de la miniatura',exact: true })).toBeVisible(); await page.getByRole('button',{ name: 'Usar esta imagen',exact: true }).click();
-  const tracks = await page.evaluate(() => { const w = window as typeof window & { __cameraStreams: MediaStream[];__requestedAudio: boolean }; return { tracks: w.__cameraStreams.flatMap(s => s.getTracks().map(t => t.readyState)),audio: w.__requestedAudio }; }); expect(tracks.tracks.every(s => s === 'ended')).toBe(true); expect(tracks.audio).toBe(false); await page.getByRole('button',{ name: 'Guardar gasto',exact: true }).click(); await expect(page).toHaveURL(new RegExp(`${base}$`)); await confirmed(page); expect((await localImages(page))).toHaveLength(1);
+  const installCamera = () => {
+    const scope = window as Window & { cameraFixtureInstalled?: boolean }; if (scope.cameraFixtureInstalled || !navigator.mediaDevices) return; scope.cameraFixtureInstalled = true;
+    const streams: MediaStream[] = []; let audio = false,calls = 0;
+    Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{ configurable: true,value: async (constraints: MediaStreamConstraints) => {
+      audio = audio || constraints.audio !== false; Object.assign(window,{ __cameraFixtureCalls: ++calls });
+      try {
+        // A replacement camera owns a fresh source. Reusing one canvas can make
+        // WebKit's capture source stop when the preceding track is stopped.
+        const canvas = document.createElement('canvas'); canvas.width = 400; canvas.height = 240;
+        canvas.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;pointer-events:none'; canvas.setAttribute('aria-hidden','true');
+        (document.querySelector('dialog[open]') ?? document.body).append(canvas);
+        const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#146347'; ctx.fillRect(0,0,400,240);
+        const stream = canvas.captureStream(10),track = stream.getVideoTracks()[0]! as MediaStreamTrack & { requestFrame?: () => void };
+        let frame = 0;
+        const timer = setInterval(() => {
+          if (track.readyState !== 'live') { clearInterval(timer); canvas.remove(); return; }
+          ctx.fillStyle = ++frame % 2 ? '#146347' : '#135946'; ctx.fillRect(0,0,400,240); track.requestFrame?.();
+        },50);
+        streams.push(stream); Object.assign(window,{ __cameraStreams: streams,__requestedAudio: audio }); return stream;
+      } catch (reason) { Object.assign(window,{ __cameraFixtureError: reason instanceof Error ? `${reason.name}: ${reason.message}` : 'Unknown camera fixture error' }); throw reason; }
+    } });
+  };
+  await context.addInitScript(installCamera); await page.evaluate(installCamera);
+  await page.getByRole('button',{ name: 'Elegir imagen',exact: true }).click();
+  const openCamera = page.getByRole('button',{ name: 'Tomar foto',exact: true });
+  const capture = page.getByRole('button',{ name: 'Tomar fotografía',exact: true });
+  const preview = page.getByRole('img',{ name: 'Vista previa de la miniatura',exact: true });
+  await openCamera.click(); await expect(capture).toBeEnabled();
+  await page.getByRole('button',{ name: 'Cambiar cámara',exact: true }).click();
+  await capture.click(); await expect(preview).toBeVisible();
+  // Retake the photo before accepting it. Only the selected capture belongs to the expense.
+  await openCamera.click(); await expect(preview).toBeHidden();
+  await capture.click(); await expect(preview).toBeVisible();
+  await page.getByRole('button',{ name: 'Usar esta imagen',exact: true }).click();
+  const tracks = await page.evaluate(() => {
+    const scope = window as typeof window & { __cameraStreams: MediaStream[];__requestedAudio: boolean };
+    return { tracks: scope.__cameraStreams.flatMap(stream => stream.getTracks().map(track => track.readyState)),audio: scope.__requestedAudio };
+  });
+  expect(tracks).toEqual({ tracks: ['ended','ended','ended'],audio: false });
+  await page.getByRole('button',{ name: 'Guardar gasto',exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}$`)); await confirmed(page);
+  await expect(page.getByTestId('trip-total')).toHaveText('COP $20.000');
+  expect(await localImages(page)).toHaveLength(1);
 });
 
 test('denied camera access and cancellation permit a valid expense with a local icon',async ({ page,request }) => {
@@ -36,9 +76,36 @@ test('a remote thumbnail CORS failure offers an honest local icon fallback witho
 });
 
 test('camera permission completing after the app becomes hidden cannot leave a live stream',async ({ page,request }) => {
- await owner(page,request);await create(page);await begin(page,'Cámara tardía');
- await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=100;canvas.height=100;const stream=canvas.captureStream(1);Object.assign(window,{__lateStream:stream});Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>new Promise<MediaStream>(resolve=>{Object.assign(window,{__resolveCamera:()=>resolve(stream)});})});});
- await page.getByRole('button',{name:'Elegir imagen',exact:true}).click();await page.getByRole('button',{name:'Tomar foto',exact:true}).click();
- await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));(window as typeof window & {__resolveCamera:()=>void}).__resolveCamera();});
- await expect.poll(()=>page.evaluate(()=>(window as typeof window & {__lateStream:MediaStream}).__lateStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);await expect(page.getByRole('button',{name:'Tomar fotografía',exact:true})).toBeDisabled();await page.getByRole('button',{name:'Cancelar cámara',exact:true}).click();await page.getByRole('button',{name:'Cancelar selección',exact:true}).click();
+  await owner(page,request); await create(page); await begin(page,'Cámara tardía');
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const stream = canvas.captureStream(1);
+    Object.assign(window,{ __lateStream: stream });
+    Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{
+      configurable: true,
+      value: () => new Promise<MediaStream>(resolve => Object.assign(window,{ __resolveCamera: () => resolve(stream) })),
+    });
+  });
+  await page.getByRole('button',{ name: 'Elegir imagen',exact: true }).click();
+  await page.getByRole('button',{ name: 'Tomar foto',exact: true }).click();
+  await page.waitForFunction(() => typeof (window as Window & { __resolveCamera?: unknown }).__resolveCamera === 'function');
+  await page.evaluate(() => {
+    Object.defineProperty(document,'visibilityState',{ configurable: true,value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    (window as Window & typeof globalThis & { __resolveCamera: () => void }).__resolveCamera();
+  });
+  await expect.poll(() => page.evaluate(() => (window as Window & typeof globalThis & { __lateStream: MediaStream }).__lateStream.getVideoTracks().map(track => track.readyState))).toEqual(['ended']);
+  await expect(page.getByRole('button',{ name: 'Tomar fotografía',exact: true })).toBeDisabled();
+  await page.getByRole('button',{ name: 'Cancelar cámara',exact: true }).click();
+  await page.getByRole('button',{ name: 'Cancelar selección',exact: true }).click();
+});
+
+// Keep failures attributable to the native fixture versus application lifecycle.
+test.afterEach(async ({ page },info) => {
+  if (info.status === info.expectedStatus || !info.title.startsWith('a simulated camera')) return;
+  console.log('Synthetic camera flags',await page.evaluate(() => {
+    const scope = window as Window & { __cameraFixtureCalls?: number;__cameraFixtureError?: string;__cameraStreams?: MediaStream[] };
+    const video = document.querySelector('video');
+    return { calls: scope.__cameraFixtureCalls,error: scope.__cameraFixtureError,tracks: scope.__cameraStreams?.flatMap(stream => stream.getTracks().map(track => track.readyState)),visibility: document.visibilityState,readyState: video?.readyState,width: video?.videoWidth,paused: video?.paused };
+  }).catch(() => null));
 });

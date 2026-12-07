@@ -100,14 +100,16 @@ test('an interrupted local receipt after server commit recovers the sending leas
 test('a failed durable trip-cache transaction retries without falsely reporting storage success or losing an expense', async ({ page,request,context }) => {
   await owner(page,request); const base = await create(page);
   await context.addInitScript(() => {
-    const put = IDBObjectStore.prototype.put; let failed = false;
+    const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function(...args: Parameters<typeof put>) {
-      if (!failed && this.name === 'trips') { failed = true; throw new DOMException('Transient cache write failure','UnknownError'); }
+      if (this.name === 'trips' && sessionStorage.getItem('gastos.test.cache-failure') !== 'released') throw new DOMException('Transient cache write failure','UnknownError');
       return put.apply(this,args);
     };
   });
   await page.reload(); const error = page.getByText('No se pudo completar la descarga en este dispositivo. No salgas sin copiar los datos pendientes.',{ exact: true });
-  await expect(error).toBeVisible(); await expect(error).not.toBeVisible({ timeout: 15000 });
+  await expect(error).toBeVisible(); await expect(page.getByText('Sincronizado',{ exact: true })).toHaveCount(0);
+  await page.evaluate(() => sessionStorage.setItem('gastos.test.cache-failure','released'));
+  await expect(error).not.toBeVisible({ timeout: 15000 });
   await context.setOffline(true); await add(page,'Descarga reintentada','817');
   const pending = (await localGroups(page)).find(group => group.state !== 'confirmed')!;
   await page.reload(); await expect(page.getByTestId('trip-total')).toHaveText('COP $817');
